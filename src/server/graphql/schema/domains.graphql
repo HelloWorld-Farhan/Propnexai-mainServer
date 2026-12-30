@@ -1,0 +1,437 @@
+type AnalyticsQueries {
+  summary(
+    granularity: AnalyticsGranularity
+    dateFrom: String
+    dateTo: String
+  ): AnalyticsSummary!
+  timeSeries(
+    granularity: AnalyticsGranularity
+    dateFrom: String
+    dateTo: String
+  ): AnalyticsTimeSeries!
+}
+
+type AnalyticsSummary {
+  totalCalls: Int!
+  connectedCalls: Int!
+  conversionRate: Float!
+  generatedLeads: Int!
+  periodStart: String
+  periodEnd: String
+}
+
+type AnalyticsTimeSeriesPoint {
+  periodStart: String!
+  label: String!
+  calls: Int!
+  connectedCalls: Int!
+  leads: Int!
+  conversions: Int!
+  conversionRate: Float!
+}
+
+type AnalyticsTimeSeries {
+  granularity: AnalyticsGranularity!
+  periodStart: String!
+  periodEnd: String!
+  points: [AnalyticsTimeSeriesPoint!]!
+}
+
+type AgentsQueries {
+  statusSummary: AgentStatusSummary!
+  list: [AiAgent!]!
+  byId(id: ID!): AiAgent
+}
+
+type AgentStatusSummary {
+  active: Int!
+  inactive: Int!
+  total: Int!
+}
+
+type AiAgent {
+  id: ID!
+  name: String!
+  type: String!
+  category: String
+  status: AgentStatus!
+  environment: String!
+  enabled: Boolean!
+  languages: [String!]!
+  firstMessage: String
+  systemPrompt: String
+  voiceConfig: JSON
+  modelConfig: JSON
+  transcriberConfig: JSON
+  serverConfig: JSON
+  structuredOutputs: JSON
+  scorecards: JSON
+  monitors: JSON
+  demoAudioUrl: String
+  campaignId: ID
+  createdAt: String!
+  updatedAt: String!
+}
+
+input CreateAgentInput {
+  name: String!
+  type: String!
+  category: String
+  environment: String
+  firstMessage: String
+  systemPrompt: String
+  languages: [String!]
+  voiceConfig: JSON
+  modelConfig: JSON
+  transcriberConfig: JSON
+  serverConfig: JSON
+  structuredOutputs: JSON
+  scorecards: JSON
+  monitors: JSON
+  demoAudioUrl: String
+  libraryEntryId: ID
+  campaignId: ID
+}
+
+input UpdateAgentInput {
+  name: String
+  type: String
+  category: String
+  status: AgentStatus
+  environment: String
+  enabled: Boolean
+  firstMessage: String
+  systemPrompt: String
+  languages: [String!]
+  voiceConfig: JSON
+  modelConfig: JSON
+  transcriberConfig: JSON
+  serverConfig: JSON
+  structuredOutputs: JSON
+  scorecards: JSON
+  monitors: JSON
+  demoAudioUrl: String
+  campaignId: ID
+}
+
+type AgentsMutations {
+  create(input: CreateAgentInput!): AiAgent!
+  update(id: ID!, input: UpdateAgentInput!): AiAgent!
+}
+
+enum PhoneNumberSortField {
+  CREATED_AT
+  UPDATED_AT
+  LAST_ACTIVITY_AT
+  NUMBER
+  INBOUND_CALLS_COUNT
+  OUTBOUND_CALLS_COUNT
+}
+
+enum SortDirection {
+  ASC
+  DESC
+}
+
+input PhoneNumberFilter {
+  """Exact match on stored number"""
+  number: String
+  """Substring match on number"""
+  numberContains: String
+  """Substring match on label"""
+  labelContains: String
+  """Free-text search across number + label"""
+  search: String
+  provider: String
+  status: String
+  inboundAgentId: ID
+  outboundAgentId: ID
+  """true = inbound agent assigned; false = unassigned"""
+  hasInboundAgent: Boolean
+  """true = outbound agent assigned; false = unassigned"""
+  hasOutboundAgent: Boolean
+  """Filter numbers assigned to a telephony channel index"""
+  channelIndex: Int
+  """Only numbers that have (or lack) a channel assignment"""
+  hasChannelAssignment: Boolean
+  createdFrom: String
+  createdTo: String
+  lastActivityFrom: String
+  lastActivityTo: String
+  ids: [ID!]
+}
+
+input PhoneNumberSort {
+  field: PhoneNumberSortField!
+  direction: SortDirection! = DESC
+}
+
+type PhoneNumberEdge {
+  node: PhoneNumber!
+  cursor: String!
+}
+
+type PhoneNumberConnection {
+  edges: [PhoneNumberEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type PhoneNumbersQueries {
+  list(filter: PhoneNumberFilter, sort: PhoneNumberSort): [PhoneNumber!]!
+  connection(
+    first: Int
+    after: String
+    filter: PhoneNumberFilter
+    sort: PhoneNumberSort
+  ): PhoneNumberConnection!
+  byId(id: ID!): PhoneNumber
+}
+
+type PhoneNumber {
+  id: ID!
+  number: String!
+  label: String
+  provider: String!
+  status: String!
+  inboundAgentId: ID
+  outboundAgentId: ID
+  agentUrl: String
+  channels: Int
+  inboundAgent: AiAgent
+  outboundAgent: AiAgent
+  inboundCallsCount: Int!
+  outboundCallsCount: Int!
+  lastActivityAt: String
+  createdAt: String!
+  updatedAt: String!
+}
+
+input CreatePhoneNumberInput {
+  number: String!
+  provider: String!
+  label: String
+  inboundAgentId: ID
+  outboundAgentId: ID
+  agentUrl: String
+  channels: Int
+}
+
+input UpdatePhoneNumberInput {
+  label: String
+  status: String
+  inboundAgentId: ID
+  outboundAgentId: ID
+  agentUrl: String
+  channels: Int
+}
+
+type PhoneNumbersMutations {
+  create(input: CreatePhoneNumberInput!): PhoneNumber!
+  update(id: ID!, input: UpdatePhoneNumberInput!): PhoneNumber!
+}
+
+type UploadedContact {
+  id: ID!
+  phone: String!
+  field1: String
+  field2: String
+  field3: String
+  campaignIds: [ID!]!
+  campaigns: [Campaign!]!
+  createdAt: String!
+}
+
+input ImportedContactInput {
+  phone: String!
+  field1: String
+  field2: String
+  field3: String
+  campaignNames: [String!]
+  campaignIds: [ID!]
+}
+
+type UploadedContactsQueries {
+  list: [UploadedContact!]!
+}
+
+type UploadedContactImportResult {
+  created: Int!
+  updated: Int!
+  skipped: Int!
+  invalid: Int!
+  unmatchedCampaigns: [String!]!
+}
+
+type UploadedContactsMutations {
+  create(phone: String!): UploadedContact!
+  importContacts(contacts: [ImportedContactInput!]!): UploadedContactImportResult!
+  delete(id: ID!): Boolean!
+  bulkDelete(ids: [ID!]!): Int!
+}
+
+input LeadFilter {
+  dormantOnly: Boolean
+  minDaysInactive: Int
+  temperature: String
+}
+
+type LeadsQueries {
+  connection(first: Int, after: String, filter: LeadFilter): LeadConnection!
+  byId(id: ID!): Lead
+  temperatureBreakdown: LeadTemperatureBreakdown!
+}
+
+input LeadImportRowInput {
+  firstName: String
+  lastName: String
+  email: String
+  phone: String!
+  temperature: String!
+}
+
+type LeadImportResult {
+  hot: Int!
+  warm: Int!
+  cold: Int!
+  total: Int!
+  invalid: Int!
+  created: Int!
+  updated: Int!
+}
+
+type LeadsMutations {
+  importRows(rows: [LeadImportRowInput!]!): LeadImportResult!
+}
+
+type Lead {
+  id: ID!
+  firstName: String
+  lastName: String
+  email: String
+  phone: String
+  temperature: String
+  score: Int!
+  lastContactedAt: String
+  sourceName: String
+  stageName: String
+}
+
+type DormantLead {
+  id: ID!
+  contactName: String!
+  phoneNumber: String!
+  lastContactAt: String!
+  daysInactive: Int!
+  agentId: String!
+  agentName: String!
+  source: String!
+  temperature: String
+  score: Int!
+}
+
+type LeadEdge {
+  node: Lead!
+  cursor: String!
+}
+
+type LeadConnection {
+  edges: [LeadEdge!]!
+  pageInfo: PageInfo!
+}
+
+type LeadTemperatureBreakdown {
+  hot: Int!
+  warm: Int!
+  cold: Int!
+  total: Int!
+}
+
+type OutboundCampaignsQueries {
+  list: [OutboundCampaign!]!
+}
+
+input CreateOutboundCampaignInput {
+  name: String!
+  aiAgentId: ID
+}
+
+type OutboundCampaignsMutations {
+  create(input: CreateCampaignInput!): OutboundCampaign!
+  launch(id: ID!): OutboundCampaign!
+  pause(id: ID!): OutboundCampaign!
+}
+
+type OutboundCampaign {
+  id: ID!
+  name: String!
+  status: String!
+  agentId: ID
+  agentName: String!
+  totalCalls: Int!
+  connectedCalls: Int!
+  conversionRate: Float!
+  generatedLeads: Int!
+  createdAt: String!
+}
+
+type NotificationQueries {
+  list(first: Int, after: String): NotificationConnection!
+}
+
+type Notification {
+  id: ID!
+  type: String!
+  title: String!
+  body: String!
+  readAt: String
+  createdAt: String!
+}
+
+type NotificationEdge {
+  node: Notification!
+  cursor: String!
+}
+
+type NotificationConnection {
+  edges: [NotificationEdge!]!
+  pageInfo: PageInfo!
+}
+
+type IntegrationQueries {
+  list: [Integration!]!
+}
+
+type Integration {
+  id: ID!
+  type: String!
+  status: IntegrationStatus!
+  connectedAccount: String
+  lastSyncAt: String
+}
+
+type SchedulerQueries {
+  upcoming(limit: Int): [SchedulerEvent!]!
+}
+
+type SchedulerEvent {
+  id: ID!
+  type: String!
+  status: String!
+  title: String!
+  startAt: String!
+  endAt: String
+}
+
+type EventQueries {
+  recent(limit: Int): [SystemEvent!]!
+}
+
+type SystemEvent {
+  id: ID!
+  type: SystemEventType!
+  title: String!
+  entityType: String
+  entityId: String
+  createdAt: String!
+}
